@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naayak | Citizen Services</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ── Photo upload zone ─────────────────────────────────── */
+        .photo-upload-zone {
+            border: 2px dashed #c8d8d0;
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            background: #f7fbf9;
+            position: relative;
+        }
+        .photo-upload-zone:hover {
+            border-color: #1D9E75;
+            background: #edf7f3;
+        }
+        .photo-upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .photo-upload-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+        .photo-upload-zone p {
+            margin: 0;
+            font-size: 13px;
+            color: #6b8a80;
+            line-height: 1.5;
+        }
+        .photo-upload-zone strong {
+            display: block;
+            font-size: 14px;
+            color: #1D9E75;
+            margin-bottom: 4px;
+        }
+
+        /* ── Image preview ─────────────────────────────────────── */
+        #imagePreviewWrapper {
+            display: none;
+            margin-top: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        #imagePreviewWrapper img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            display: block;
+            border-radius: 10px;
+        }
+        .image-remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.55);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        /* ── AI image analysis result panel ───────────────────── */
+        #imageAnalysisPanel {
+            display: none;
+            margin-top: 12px;
+            border-radius: 10px;
+            border: 1px solid #b8ddd0;
+            background: #edf7f3;
+            padding: 14px 16px;
+        }
+        #imageAnalysisPanel .panel-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: #1D9E75;
+            margin-bottom: 6px;
+        }
+        #imageAnalysisPanel .ai-description {
+            font-size: 14px;
+            color: #1a3a2e;
+            line-height: 1.6;
+            margin: 0 0 8px;
+        }
+        #imageAnalysisPanel .ai-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        #imageAnalysisPanel .ai-tag {
+            background: #fff;
+            border: 1px solid #b8ddd0;
+            color: #176B53;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 99px;
+        }
+        #imageAnalyzing {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 0 4px;
+            font-size: 13px;
+            color: #6b8a80;
+        }
+        #imageAnalyzing .mini-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #c8d8d0;
+            border-top-color: #1D9E75;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── GPS location row ──────────────────────────────────── */
+        .location-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            width: 100%;
+        }
+        .location-row input {
+            flex: 1 1 0%;
+            min-width: 0;
+            width: auto !important;   /* override global input { width:100% } */
+            max-width: none !important;
+        }
+        .gps-btn {
+            /* Override global button { width:100% } from style.css */
+            width: 44px !important;
+            min-width: 44px !important;
+            max-width: 44px !important;
+            flex-shrink: 0;
+            height: 50px;
+            padding: 0;
+            background: #1D9E75;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.18s, transform 0.12s;
+        }
+        .gps-btn:hover    { background: #178a63; }
+        .gps-btn:active   { transform: scale(0.94); }
+        .gps-btn:disabled { background: #a0c8b8; cursor: not-allowed; }
+        .gps-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+        #gpsStatus {
+            font-size: 11px;
+            color: #6b8a80;
+            margin-top: 4px;
+            min-height: 16px;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        #gpsStatus.gps-ok  { color: #1D9E75; font-weight: 600; }
+        #gpsStatus.gps-err { color: #E8593C; }
+    </style>
+</head>
+<body>
+    <main class="app-shell">
+        <div class="mobile-frame">
+            <header class="top-header">
+                <p class="top-header-kicker">Citizen Portal</p>
+                <h1 class="brand-title">Naayak</h1>
+                <p class="brand-subtitle">File, route, and track civic complaints</p>
+            </header>
+
+            <section class="hero-card">
+                <div class="eyebrow">Citizen Services</div>
+                <div class="hero-row">
+                    <div>
+                        <h2>Register complaint in minutes</h2>
+                        <p>Choose a language, speak or type your issue, and let Naayak prepare the complaint routing and draft email automatically.</p>
+                    </div>
+                    <div class="seal-mark">24x7</div>
+                </div>
+                <div class="hero-badges">
+                    <span class="badge badge-green">AI triage</span>
+                    <span class="badge badge-yellow">Voice input</span>
+                    <span class="badge badge-red">Ticket tracking</span>
+                </div>
+            </section>
+
+            <section id="complaintScreen" class="card section-card screen-panel active-screen">
+                <div class="section-head">
+                    <div>
+                        <p class="section-kicker">New Complaint</p>
+                        <h2>Describe the issue clearly</h2>
+                    </div>
+                    <span class="section-tag">Citizen Flow</span>
+                </div>
+
+                <div class="flow-stepper" aria-label="Citizen progress">
+                    <div class="flow-step is-complete">
+                        <span class="flow-step-index">1</span>
+                        <div><strong>Login</strong><span>Verified access</span></div>
+                    </div>
+                    <div class="flow-step is-current">
+                        <span class="flow-step-index">2</span>
+                        <div><strong>File</strong><span>Describe your issue</span></div>
+                    </div>
+                    <div class="flow-step">
+                        <span class="flow-step-index">3</span>
+                        <div><strong>Review</strong><span>Confirm routing</span></div>
+                    </div>
+                    <div class="flow-step">
+                        <span class="flow-step-index">4</span>
+                        <div><strong>Track</strong><span>Watch progress</span></div>
+                    </div>
+                </div>
+
+                <label class="field-label" for="complaintCategory">Category</label>
+                <div class="chip-scroll" role="tablist" aria-label="Complaint category">
+                    <button type="button" class="category-chip active-chip" data-category="Roads" aria-pressed="true">🛣️ Roads</button>
+                    <button type="button" class="category-chip" data-category="Water" aria-pressed="false">💧 Water</button>
+                    <button type="button" class="category-chip" data-category="Electricity" aria-pressed="false">⚡ Electricity</button>
+                    <button type="button" class="category-chip" data-category="Sanitation" aria-pressed="false">🗑️ Sanitation</button>
+                    <button type="button" class="category-chip" data-category="Police" aria-pressed="false">🚔 Police</button>
+                    <button type="button" class="category-chip" data-category="Health" aria-pressed="false">🏥 Health</button>
+                </div>
+                <input type="hidden" id="complaintCategory" value="Roads">
+
+                <!-- ── Location with GPS auto-detect ── -->
+                <label class="field-label" for="location">Location</label>
+                <div class="location-row">
+                    <input type="text" id="location" placeholder="Ward, area or landmark">
+                    <button
+                        type="button"
+                        class="gps-btn"
+                        id="gpsBtn"
+                        title="Detect my location automatically"
+                        onclick="detectGPSLocation()"
+                        aria-label="Auto-detect location using GPS"
+                    >
+                        <!-- Filled location pin -->
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"/>
+                        </svg>
+                    </button>
+                </div>
+                <p id="gpsStatus"></p>
+
+                <label class="field-label" for="language">Complaint language</label>
+                <select id="language">
+                    <option>English</option>
+                    <option>Hindi</option>
+                    <option>Tamil</option>
+                    <option>Telugu</option>
+                    <option>Bengali</option>
+                    <option>Marathi</option>
+                </select>
+
+                <label class="field-label" for="complaintText">Complaint details</label>
+                <textarea id="complaintText" placeholder="Example: Streetlight has not worked for 5 days near the primary school, making the road unsafe at night."></textarea>
+
+                <!-- ── Photo upload ── -->
+                <label class="field-label" style="margin-top:16px;">Photo evidence (optional)</label>
+                <div class="photo-upload-zone" id="photoUploadZone">
+                    <input
+                        type="file"
+                        id="photoInput"
+                        accept="image/jpeg,image/png,image/webp"
+                        capture="environment"
+                        onchange="handlePhotoSelected(this)"
+                        aria-label="Upload complaint photo"
+                    >
+                    <div class="photo-upload-icon">📷</div>
+                    <strong>Tap to take photo or upload</strong>
+                    <p>JPEG, PNG or WEBP · Max 5 MB<br>AI will describe the problem automatically</p>
+                </div>
+
+                <!-- Image preview with remove button -->
+                <div id="imagePreviewWrapper">
+                    <img id="imagePreview" src="" alt="Complaint photo preview">
+                    <button class="image-remove-btn" onclick="removePhoto()" title="Remove photo" aria-label="Remove uploaded photo">✕</button>
+                </div>
+
+                <!-- Spinner shown while Gemini analyses image -->
+                <div id="imageAnalyzing">
+                    <div class="mini-spinner"></div>
+                    <span>AI is analysing your photo…</span>
+                </div>
+
+                <!-- AI result panel shown after analysis -->
+                <div id="imageAnalysisPanel" role="region" aria-live="polite" aria-label="AI image analysis result">
+                    <div class="panel-label">📸 AI sees in your photo</div>
+                    <p class="ai-description" id="aiImageDescription"></p>
+                    <div class="ai-tags" id="aiImageTags"></div>
+                </div>
+
+                <div class="action-stack" style="margin-top:20px;">
+                    <button class="btn btn-secondary" type="button" onclick="startVoiceMock()">Use voice input</button>
+                    <button class="btn btn-primary" type="button" onclick="submitComplaint()">Analyze and Submit</button>
+                </div>
+            </section>
+
+            <section id="loadingScreen" class="card section-card screen-panel hidden">
+                <div class="loading-card">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <h2>Analyzing complaint using AI...</h2>
+                    <p>Please wait while Naayak prepares routing details for the correct department.</p>
+                </div>
+            </section>
+
+            <section id="resultScreen" class="card section-card screen-panel hidden">
+                <div class="section-head">
+                    <div>
+                        <p class="section-kicker">Complaint Summary</p>
+                        <h2>Ready for department routing</h2>
+                    </div>
+                    <span class="section-tag">AI Analysis</span>
+                </div>
+
+                <div id="bulkBanner" class="bulk-banner hidden">
+                    <strong>Bulk grievance nearby</strong> 7 citizens have reported this near you. Your complaint will be added to a bulk grievance for stronger impact.
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-row-compact">
+                        <article class="result-tile">
+                            <span class="result-label">Urgency</span>
+                            <strong id="urgency" class="status-pill status-pill-red">High</strong>
+                        </article>
+                        <article class="result-tile">
+                            <span class="result-label">Escalation Risk</span>
+                            <span id="escalationRisk" class="badge">Escalation Risk: High / Medium / Low</span>
+                        </article>
+                    </div>
+                    <article class="result-tile department-tile">
+                        <span class="result-label">Department</span>
+                        <div class="department-inline">
+                            <strong id="department">Municipal Corporation</strong>
+                            <button type="button" id="copyEmailButton" class="copy-tag" data-copy-target="email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5a372f343339332a3b361a3d352c743334">[email&#160;protected]</a></button>
+                        </div>
+                    </article>
+                    <article id="predictionCard" class="result-tile">
+                        <span class="result-label">Resolution Prediction</span>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar"></div>
+                        </div>
+                        <strong id="predictionPercentage">Probability: XX%</strong>
+                        <p id="resolutionMessage">This department resolves only XX% of complaints on time</p>
+                        <span class="visually-hidden" id="email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="3e534b50575d574e5f527e595148105750">[email&#160;protected]</a></span>
+                    </article>
+                    <article class="result-tile">
+                        <span class="result-label">Ticket ID</span>
+                        <strong id="ticketId">Generated after send</strong>
+                    </article>
+                </div>
+
+                <details class="result-tile">
+                    <summary>
+                        <span class="result-label">RTI Notice</span>
+                        <span title="RTI Act 2005 gives you right to demand response within 30 days" aria-label="RTI information">i</span>
+                    </summary>
+                    <textarea id="rtiNoticeText" readonly style="width: 100%; min-height: 140px; overflow-y: auto; resize: vertical;">RTI notice text will appear here from the API.</textarea>
+                    <button type="button" class="btn" style="background-color: #f97316; color: #ffffff;">Send RTI Notice</button>
+                </details>
+
+                <div class="insight-panel">
+                    <h3>AI routing notes</h3>
+                    <p id="aiSummary">Complaint tagged as critical public infrastructure issue.</p>
+                </div>
+
+                <label class="field-label" for="draftEmail">Draft email</label>
+                <textarea id="draftEmail"></textarea>
+
+                <div class="action-stack">
+                    <button id="sendButton" class="btn btn-primary" type="button" onclick="sendEmail()">Send and Generate Ticket</button>
+                    <button class="btn btn-secondary" type="button" onclick="showTrackingPanel()">Track Complaint</button>
+                </div>
+            </section>
+
+            <section id="trackingPanel" class="card section-card hidden">
+                <div class="section-head">
+                    <div>
+                        <p class="section-kicker">Ticket Tracking</p>
+                        <h2>Your complaint status</h2>
+                    </div>
+                    <span class="section-tag">Citizen View</span>
+                </div>
+                <div class="result-grid">
+                    <article class="result-tile">
+                        <span class="result-label">Ticket ID</span>
+                        <strong id="trackingTicketId">NAY-2024-00000</strong>
+                    </article>
+                    <article class="result-tile">
+                        <span class="result-label">Current Status</span>
+                        <strong id="trackingStatus" class="status-pill status-pill-yellow">Pending</strong>
+                    </article>
+                </div>
+                <div class="insight-panel">
+                    <h3>Current update</h3>
+                    <p id="trackingSummary">Your complaint is waiting for department acknowledgment.</p>
+                </div>
+
+                <div id="trackingTimeline" class="tracking-timeline" aria-live="polite">
+                    <article class="timeline-step is-done">
+                        <div class="timeline-marker">✓</div>
+                        <div class="timeline-content">
+                            <strong>Filed</strong>
+                            <p id="timelineFiledDate">Complaint submitted today</p>
+                        </div>
+                    </article>
+                    <article class="timeline-step is-current">
+                        <div class="timeline-marker">2</div>
+                        <div class="timeline-content">
+                            <strong>Pending</strong>
+                            <p id="timelinePendingText">Expected response in 7 working days</p>
+                        </div>
+                    </article>
+                    <article class="timeline-step">
+                        <div class="timeline-marker">3</div>
+                        <div class="timeline-content">
+                            <strong>In Progress</strong>
+                            <p>Department action will appear here after acknowledgment.</p>
+                        </div>
+                    </article>
+                    <article class="timeline-step">
+                        <div class="timeline-marker">4</div>
+                        <div class="timeline-content">
+                            <strong>Resolved</strong>                            <p>Final closure update will appear here.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
