@@ -1,5 +1,9 @@
 // ⚠️ Replace this with your new Replit backend URL after deploying
 const API_URL = "https://naayak-backend.onrender.com";
+// Keep Render backend awake by pinging every 10 minutes
+setInterval(function() {
+    fetch(API_URL + "/").catch(function() {});
+}, 10 * 60 * 1000);
 const DEMO_OTP = "123456";
 const TICKET_YEAR = new Date().getFullYear().toString();
 const ADHIKARI_CREDENTIALS = {
